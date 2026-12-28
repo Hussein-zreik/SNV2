@@ -11,7 +11,7 @@
      (Firebase sign-in and the roster), so a script that got onto the page could not
      send the roster anywhere else. apis.google.com and the firebaseapp.com frame are
      what Firebase sign-in loads on phones. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-oRBUPpOTHEPWXI+4EZwNez46hnVdFU4H8kefmuVGel4=' https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; connect-src https://*.googleapis.com; frame-src https://schedule-nursing-f14e5.firebaseapp.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NdUxLOXQvB63Yf53ouFkmkH6PiyuxR6VGkTDlHTicS0=' https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; connect-src https://*.googleapis.com; frame-src https://schedule-nursing-f14e5.firebaseapp.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RN Rotating Schedule</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -243,6 +243,25 @@ tbody tr td.has-note{position:relative}
 tbody tr td.has-note::before{content:"";position:absolute;bottom:0;left:0;border-width:9px 0 0 9px;
   border-style:solid;border-color:transparent transparent transparent var(--note);pointer-events:none}
 tbody tr{border-bottom:1px solid var(--border);transition:background 0.1s}
+/* the line between week 1 and week 2, down the whole grid */
+#tbl .wk-sep{border-left:2px solid var(--border-3)}
+/* column highlight: hovering any cell shades its whole day column, like the row
+   highlight. Day columns are children 2-15 of every row (the name cell is 1);
+   group-heading rows span the days, so they are left out. Today keeps its tint. */
+#tbl:has(tr:not(.grp-row)>:nth-child(2):hover) tr:not(.grp-row)>:nth-child(2):not(.is-today),
+#tbl:has(tr:not(.grp-row)>:nth-child(3):hover) tr:not(.grp-row)>:nth-child(3):not(.is-today),
+#tbl:has(tr:not(.grp-row)>:nth-child(4):hover) tr:not(.grp-row)>:nth-child(4):not(.is-today),
+#tbl:has(tr:not(.grp-row)>:nth-child(5):hover) tr:not(.grp-row)>:nth-child(5):not(.is-today),
+#tbl:has(tr:not(.grp-row)>:nth-child(6):hover) tr:not(.grp-row)>:nth-child(6):not(.is-today),
+#tbl:has(tr:not(.grp-row)>:nth-child(7):hover) tr:not(.grp-row)>:nth-child(7):not(.is-today),
+#tbl:has(tr:not(.grp-row)>:nth-child(8):hover) tr:not(.grp-row)>:nth-child(8):not(.is-today),
+#tbl:has(tr:not(.grp-row)>:nth-child(9):hover) tr:not(.grp-row)>:nth-child(9):not(.is-today),
+#tbl:has(tr:not(.grp-row)>:nth-child(10):hover) tr:not(.grp-row)>:nth-child(10):not(.is-today),
+#tbl:has(tr:not(.grp-row)>:nth-child(11):hover) tr:not(.grp-row)>:nth-child(11):not(.is-today),
+#tbl:has(tr:not(.grp-row)>:nth-child(12):hover) tr:not(.grp-row)>:nth-child(12):not(.is-today),
+#tbl:has(tr:not(.grp-row)>:nth-child(13):hover) tr:not(.grp-row)>:nth-child(13):not(.is-today),
+#tbl:has(tr:not(.grp-row)>:nth-child(14):hover) tr:not(.grp-row)>:nth-child(14):not(.is-today),
+#tbl:has(tr:not(.grp-row)>:nth-child(15):hover) tr:not(.grp-row)>:nth-child(15):not(.is-today){background:var(--row-hover)}
 tbody tr:hover{background:var(--row-hover)}
 tbody tr td{padding:6px 8px;text-align:center;vertical-align:middle}
 tbody tr td.rn-col{text-align:left;position:sticky;left:0;z-index:1;background:var(--grid-bg);border-right:1px solid var(--border);padding-left:12px;box-shadow:2px 0 4px -2px rgba(0,0,0,.28)}
@@ -2466,7 +2485,8 @@ function renderGrid(){
   // cycle on screen actually contains today, so the highlight self-hides.
   const todayKey=isoKey(new Date());
   let todayIdx=-1;for(let d=0;d<14;d++)if(isoKey(days[d])===todayKey){todayIdx=d;break;}
-  const T=d=>d===todayIdx?' is-today':'';
+  // day-column classes: today's tint, and the line that starts week 2 (Monday, day 7)
+  const T=d=>(d===todayIdx?' is-today':'')+(d===7?' wk-sep':'');
   document.getElementById('weekLabel').textContent=`Cycle ${cycleOffset} · ${fmt(weekStart)} – ${fmt(addDays(weekStart,13))}`;
   // print-only line: which cycle this sheet covers and when it was produced
   const pm=document.getElementById('printMeta');

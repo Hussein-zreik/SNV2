@@ -1165,6 +1165,31 @@ check('an update from another device keeps the fortnight being edited on screen'
 check('if the other device moved the start date, the same fortnight is found again', keepView.anchorMoved === true, JSON.stringify(keepView));
 check('if fortnights now start on other Mondays, the fortnight shown still contains the week being edited', keepView.oddAnchor === true, JSON.stringify(keepView));
 
+/* ---------------- 4m. grid: week-2 line and column highlight ---------------- */
+await page.evaluate(() => { manualMode = false; cycleOffset = 0; render(); window.scrollTo(0, 0); });
+await page.hover('#tbl tbody tr:not(.grp-row):not(.count-row) >> nth=3 >> td >> nth=5');   // day column 5 (Friday), 4th nurse
+await page.waitForTimeout(150);
+const grid = await page.evaluate(() => {
+  const hov = getComputedStyle(document.body).getPropertyValue('--row-hover').trim();
+  const rgb = h => { const x = document.createElement('div'); x.style.color = h; document.body.appendChild(x); const c = getComputedStyle(x).color; x.remove(); return c; };
+  const rows = [...document.querySelectorAll('#tbl tr:not(.grp-row)')];
+  const col = n => rows.map(tr => tr.children[n]).filter(Boolean);
+  const today = el => el.classList.contains('is-today');
+  return {
+    hovered: col(5).filter(e => !today(e)).every(e => getComputedStyle(e).backgroundColor === rgb(hov)),
+    cells: col(5).length,
+    neighbours: [col(4), col(6)].flat().filter(e => !today(e)).every(e => getComputedStyle(e).backgroundColor !== rgb(hov) || e.closest('tr').matches(':hover')),
+    line: col(8).every(e => e.classList.contains('wk-sep') && parseFloat(getComputedStyle(e).borderLeftWidth) >= 2),
+    onlyThere: [...document.querySelectorAll('#tbl .wk-sep')].every(e => e.parentElement.children[8] === e),
+    staffToo: [...document.querySelectorAll('#tbl tbody tr')].filter(tr => tr.querySelector('.staff-name')).every(tr => tr.children[8].classList.contains('wk-sep'))
+  };
+});
+await page.mouse.move(0, 0);
+console.log('\n--- grid: week line and column highlight ---');
+check('a line separates week 1 from week 2 on every row: header, nurses, counts, support staff', grid.line === true && grid.onlyThere === true && grid.staffToo === true, JSON.stringify(grid));
+check('hovering a cell shades its whole day column in the row-highlight grey', grid.hovered === true && grid.cells > 20, JSON.stringify(grid));
+check('only that column is shaded (the row highlight aside)', grid.neighbours === true, JSON.stringify(grid));
+
 /* ---------------- 5. no runtime errors ---------------- */
 console.log('\n--- runtime ---');
 const provokedAll = cspBlocked.filter(v => /evil\.example|eval|script-src-attr/.test(v)).length;   // the deliberate attempts in 4g and 4j
