@@ -11,12 +11,9 @@
      (Firebase sign-in and the roster), so a script that got onto the page could not
      send the roster anywhere else. apis.google.com and the firebaseapp.com frame are
      what Firebase sign-in loads on phones. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NdUxLOXQvB63Yf53ouFkmkH6PiyuxR6VGkTDlHTicS0=' https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; connect-src https://*.googleapis.com; frame-src https://schedule-nursing-f14e5.firebaseapp.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NdUxLOXQvB63Yf53ouFkmkH6PiyuxR6VGkTDlHTicS0=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google.com; connect-src https://*.googleapis.com; frame-src https://schedule-nursing-f14e5.firebaseapp.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RN Rotating Schedule</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- exact copies of the published npm files; versions and checksums in vendor/manifest.json -->
 <script src="vendor/exceljs.min.js" defer></script>
 <script src="vendor/jspdf.umd.min.js" defer></script>
@@ -27,8 +24,12 @@
 <style>
 :root{
   /* type */
-  --font-sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  /* the computer's own font (Segoe UI on Windows, San Francisco on Mac): drawn and tuned
+     for that screen, so it stays sharp on large monitors, and nothing is downloaded.
+     Codes and numbers use the same font; font-variant-numeric:tabular-nums keeps digits
+     the same width so columns still line up. Same stack as request.html. */
+  --font-sans:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --font-mono:var(--font-sans);
   --fs-xs:11px;--fs-sm:12px;--fs-base:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:26px;
   --lh-tight:1.25;--lh-normal:1.5;
   /* spacing + shape */
@@ -97,10 +98,13 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
 html,body{background:var(--bg);font-family:var(--font-sans);font-size:var(--fs-base);
-  line-height:var(--lh-normal);color:var(--text);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+  line-height:var(--lh-normal);color:var(--text)}
+/* thinner, greyscale text smoothing suits only high-resolution (Retina) screens; on an
+   ordinary monitor it makes small text look soft, so leave those to the system default */
+@media (min-resolution:2dppx){html,body,.app{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}}
 /* modals render outside .app, so they must inherit the app typeface explicitly */
 .modal-wrap,.modal,.modal input,.modal select,.modal textarea,.modal button{font-family:var(--font-sans)}
-.app{background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:var(--fs-base);line-height:var(--lh-normal);padding:var(--sp-6);border-radius:var(--r-lg);transition:background .2s,color .2s;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.app{background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:var(--fs-base);line-height:var(--lh-normal);padding:var(--sp-6);border-radius:var(--r-lg);transition:background .2s,color .2s;-moz-osx-font-smoothing:grayscale}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 svg.ic{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
 .topbar{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-3);margin-bottom:var(--sp-3)}
@@ -274,7 +278,7 @@ tbody tr:hover td.rn-col{background:var(--row-hover)}
 .drag-h:active{cursor:grabbing}
 tbody tr.drag-over td{box-shadow:inset 0 2px 0 0 var(--accent)}
 tbody tr.drag-over td.rn-col{box-shadow:inset 0 2px 0 0 var(--accent)}
-.sc{cursor:pointer;font-family:var(--font-mono);font-size:var(--fs-xs);font-weight:600;font-variant-numeric:tabular-nums;padding:4px 6px;border-radius:var(--r-sm);display:inline-block;min-width:38px;transition:opacity 0.1s,transform .05s;border:1px solid transparent;letter-spacing:-0.01em}
+.sc{cursor:pointer;font-family:var(--font-mono);font-size:var(--fs-sm);font-weight:600;font-variant-numeric:tabular-nums;padding:4px 6px;border-radius:var(--r-sm);display:inline-block;min-width:38px;transition:opacity 0.1s,transform .05s;border:1px solid transparent;letter-spacing:-0.01em}
 .sc:hover{opacity:0.75}
 .sc:active{transform:scale(.94)}
 .sc.s-D6{background:var(--d6-bg);color:var(--d6-fg);border-color:var(--d6-bd)}
@@ -294,7 +298,7 @@ tbody td.sh-cell{padding:1px}
 tbody td.sh-cell .sc{display:block;width:100%;min-width:0;border:none;border-radius:0;padding:9px 4px}
 tbody td.sh-cell .sc.s-OFF{background:transparent}
 tbody td.sh-cell.is-today .sc.s-OFF{background:transparent}
-.count-row td{background:var(--panel-2);border-top:1px solid var(--border-2);font-family:var(--font-mono);font-size:var(--fs-xs);font-weight:500;font-variant-numeric:tabular-nums;color:var(--muted);padding:6px 8px;text-align:center}
+.count-row td{background:var(--panel-2);border-top:1px solid var(--border-2);font-family:var(--font-mono);font-size:var(--fs-sm);font-weight:500;font-variant-numeric:tabular-nums;color:var(--muted);padding:6px 8px;text-align:center}
 .count-row td.lbl-c{text-align:left;color:var(--muted-2);padding-left:12px;font-size:var(--fs-xs);position:sticky;left:0;background:var(--panel-2);border-right:1px solid var(--border);font-family:var(--font-sans);font-weight:500}
 .count-row td.day-c{color:var(--d7-fg)}
 .count-row td.ngt-c{color:var(--n7-fg)}
